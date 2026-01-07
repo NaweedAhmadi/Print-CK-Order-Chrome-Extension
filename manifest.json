@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Print CK Order",
+  "version": "1.0.0",
+  "description": "The Print CK Order chrome extension helps Food Service Leads at cafeterias easily print order details in a clean, printable format.",
+  "action": {
+    "default_title": "Print CK Order",
+    "default_icon": {
+      "16": "icons/ck.png",
+      "32": "icons/ck.png",
+      "48": "icons/ck.png",
+      "128": "icons/ck.png"
+    }
+  },
+  "icons": {
+    "16": "icons/ck.png",
+    "32": "icons/ck.png",
+    "48": "icons/ck.png",
+    "128": "icons/ck.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://ckmarket.scusd.edu/order/view/*"]
+}
