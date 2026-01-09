@@ -21,12 +21,13 @@ function parseRow(tr) {
   const unitRaw = unitInput ? unitInput.value : cleanText(unitCell?.textContent);
   const unitQty = unitRaw === "" ? NaN : Number(unitRaw);
   const unit = Number.isNaN(unitQty) ? unitRaw : unitQty;
+  const unitOnly = Boolean(unitInput) && !caseInput;
 
   const noOfServing = cleanText(servingCell?.textContent);
 
   const hasQty = !Number.isNaN(caseQty) || (unitRaw !== "" && unitRaw !== null && unitRaw !== undefined);
   if (!itemCode || !description || !hasQty) return null;
-  return { itemCode, description, caseQty: Number.isNaN(caseQty) ? "" : caseQty, unit, noOfServing };
+  return { itemCode, description, caseQty: Number.isNaN(caseQty) ? "" : caseQty, unit, noOfServing, unitOnly };
 }
 
 function scrapeOrder() {
@@ -61,23 +62,26 @@ function openPrintView(data) {
   const w = window.open("", "_blank");
   if (!w) return false;
 
-  const rowsHtml = data.map(r => `
-    <tr>
+  const rowsHtml = data.map(r => {
+    const rowClass = r.unitOnly ? " class=\"unit-only\"" : "";
+    return `
+    <tr${rowClass}>
       <td>${r.itemCode}</td>
       <td>${r.description}</td>
       <td style="text-align:right;">${r.caseQty}</td>
       <td style="text-align:right;">${r.unit}</td>
       <td>${r.noOfServing}</td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
 
   const headerHtml = header ? `
     <div class="header">
       <div><strong>Invoice #:</strong> ${header.invoice}</div>
-      <div><strong>Site #:</strong> ${header.siteNumber}</div>
       <div><strong>Site Name:</strong> ${header.siteName}</div>
       <div><strong>Order Date:</strong> ${header.orderDate}</div>
       <div><strong>Ship Date:</strong> ${header.shipDate}</div>
+      <div class="note"><strong>Note:</strong> Highlighted rows are sold in units.</div>
     </div>
   ` : `<h3>Order Export</h3>`;
 
@@ -109,6 +113,16 @@ function openPrintView(data) {
           th {
             background: #f4f4f4;
             text-align: left;
+          }
+          .unit-only td {
+            background: #fff6bf;
+          }
+          @media print {
+            .unit-only td {
+              background: #fff6bf;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
           }
         </style>
       </head>

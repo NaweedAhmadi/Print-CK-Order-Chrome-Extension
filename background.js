@@ -1,17 +1,22 @@
+function sendMessage(tabId) {
+  return new Promise((resolve) => {
+    chrome.tabs.sendMessage(tabId, { type: "EXPORT_PDF" }, (resp) => {
+      if (chrome.runtime.lastError) return resolve({ ok: false, retry: true });
+      resolve(resp);
+    });
+  });
+}
+
 async function sendExportPdf(tabId) {
+  const first = await sendMessage(tabId);
+  if (first?.ok || !first?.retry) return first;
+
   await chrome.scripting.executeScript({
     target: { tabId },
     files: ["content.js"]
   });
 
-  return new Promise((resolve) => {
-    chrome.tabs.sendMessage(tabId, { type: "EXPORT_PDF" }, (resp) => {
-      if (chrome.runtime.lastError) {
-        return resolve({ ok: false, error: "Could not connect to the page." });
-      }
-      resolve(resp);
-    });
-  });
+  return sendMessage(tabId);
 }
 
 async function showAlert(tabId, message) {

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Print CK Order",
-  "version": "1.0.0",
-  "description": "The Print CK Order chrome extension helps Food Service Leads at cafeterias easily print order details in a clean, printable format.",
+  "version": "1.2.0",
+  "description": "This chrome extension helps Food Service Leads at school cafeterias easily print order details in a clean, printable format.",
   "action": {
     "default_title": "Print CK Order",
     "default_icon": {
