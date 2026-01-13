@@ -21,7 +21,9 @@ function parseRow(tr) {
   const unitRaw = unitInput ? unitInput.value : cleanText(unitCell?.textContent);
   const unitQty = unitRaw === "" ? NaN : Number(unitRaw);
   const unit = Number.isNaN(unitQty) ? unitRaw : unitQty;
-  const unitOnly = Boolean(unitInput) && !caseInput;
+  const unitEditable = Boolean(unitInput);
+  const unitHasValue = !Number.isNaN(unitQty) && unitQty > 0;
+  const unitOnly = (unitEditable || unitHasValue) && !caseInput;
 
   const noOfServing = cleanText(servingCell?.textContent);
 
@@ -57,8 +59,26 @@ function scrapeOrderHeader() {
   };
 }
 
+function scrapeColumnHeaders() {
+  const headerRow = document.querySelector('tr[role="row"] th[role="columnheader"]')?.parentElement;
+  if (!headerRow) return null;
+
+  const headers = Array.from(headerRow.querySelectorAll('th[role="columnheader"]'))
+    .slice(0, 5)
+    .map(th => cleanText(th.querySelector("div")?.textContent || th.textContent));
+
+  return headers.length ? headers : null;
+}
+
 function openPrintView(data) {
   const header = scrapeOrderHeader();
+  const columnHeaders = scrapeColumnHeaders() || [
+    "Item Code",
+    "Item Description",
+    "Case",
+    "Unit",
+    "No of Serving"
+  ];
   const w = window.open("", "_blank");
   if (!w) return false;
 
@@ -75,6 +95,10 @@ function openPrintView(data) {
   `;
   }).join("");
 
+  const titleText = header
+    ? `Invoice# ${header.invoice} - ${header.siteName}`.trim()
+    : "Order Export";
+
   const headerHtml = header ? `
     <div class="header">
       <div><strong>Invoice #:</strong> ${header.invoice}</div>
@@ -90,7 +114,7 @@ function openPrintView(data) {
     <html>
       <head>
         <meta charset="utf-8"/>
-        <title>Order Export</title>
+        <title>${titleText}</title>
         <style>
           body {
             font-family: Arial, sans-serif;
@@ -131,11 +155,7 @@ function openPrintView(data) {
         <table>
           <thead>
             <tr>
-              <th>Item Code</th>
-              <th>Item Description</th>
-              <th>Case</th>
-              <th>Unit</th>
-              <th>No of Serving</th>
+              ${columnHeaders.map(h => `<th>${h}</th>`).join("")}
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
